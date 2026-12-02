@@ -1,24 +1,25 @@
 class Sakabar < Formula
-  desc "Follow and drive your Herdr coding agents from a browser or your phone"
+  desc "Follow and drive your Herdr coding agents from a browser or your phone (the Rust gateway)"
   homepage "https://github.com/yuji-luigi/homebrew-sakabar"
   depends_on :macos
 
   if Hardware::CPU.arm?
-    url "https://github.com/yuji-luigi/homebrew-sakabar/releases/download/v0.3.1/sakabar-darwin-arm64.tar.gz"
-    sha256 "24f8fb55a46e5f0c4f96c8d2d12076a71a0b202615398b0a89eedc66c7034f0b"
+    url "https://github.com/yuji-luigi/homebrew-sakabar/releases/download/v0.4.0/sakabar-darwin-arm64.tar.gz"
+    sha256 "5a17d013941b8e766f4d529538ceb011f1eefe1c275ef8612cf434e0f9c26229"
   else
-    url "https://github.com/yuji-luigi/homebrew-sakabar/releases/download/v0.3.1/sakabar-darwin-x86_64.tar.gz"
-    sha256 "b00a7766bcdd69db57e9b34a7fceb84ad5e4a20fb14d316ad827b2456ab78ab3"
+    url "https://github.com/yuji-luigi/homebrew-sakabar/releases/download/v0.4.0/sakabar-darwin-x86_64.tar.gz"
+    sha256 "6d563c4aa5cb31283ac63eea4969ac8df57bff8302df232fae0bea18db613bd8"
   end
 
   def install
-    libexec.install "sakabar"
+    libexec.install "sakabar", "web"
     bin.install_symlink libexec/"sakabar"
   end
 
   def caveats
     <<~EOS
-      Start the gateway now and at every login (a LaunchAgent on http://127.0.0.1:4112/):
+      sakabar is the Rust gateway. Start it now and at every login (the LaunchAgent dev.sakabar.rust on
+      http://127.0.0.1:4000/, data in ~/.sakabar-rust):
         sakabar up
       Then pair a browser or your phone:
         sakabar pair
@@ -27,13 +28,15 @@ class Sakabar < Formula
       Before brew uninstall sakabar, remove the service:
         sakabar down
 
-      Coming from 0.3.0 (the earlier gateway, service dev.sakabar.daemon on port 4199)? Remove its service first:
-        launchctl bootout gui/$(id -u)/dev.sakabar.daemon; rm -f ~/Library/LaunchAgents/dev.sakabar.daemon.plist
-      Its data in ~/.sakabar-gateway isn't carried over: pair your devices again with sakabar pair.
+      Upgrading from sakabar 0.3.1 or earlier? That was the TS gateway, now sakabar-ts. Its service
+      (dev.sakabar.gateway, port 4112, data in ~/.sakabar) stops serving: this binary never runs on its port or
+      data. Keep it with:
+        brew install yuji-luigi/sakabar/sakabar-ts && sakabar-ts up
+      Both gateways can run side by side.
     EOS
   end
 
   test do
-    assert_match "sakabar gateway #{version}, web #{version} (binary", shell_output("#{bin}/sakabar --version")
+    assert_equal version.to_s, shell_output("#{bin}/sakabar --version").strip
   end
 end
